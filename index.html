@@ -118,9 +118,11 @@ window.addEventListener("resize", () => dash._all());
   .rt .tabs { overflow-x: auto; scrollbar-width: none; }
   .rt .tabs button { border-radius: 0; white-space: nowrap; flex: 0 0 auto; -webkit-appearance: none; appearance: none; }
   @media (max-width: 640px) {
-    .marca { flex-wrap: nowrap; padding: 12px 16px 4px; }
-    .marca .lockup { height: 46px; }
-    .marca .unidad img { height: 40px; }
+    .marca { flex-wrap: nowrap; justify-content: flex-start; gap: 14px; padding: 10px 16px 0; }
+    .marca .lockup { height: 42px; }
+    .marca .unidad { padding-left: 14px; border-left: 1px solid #DCE6F1; }
+    .marca .unidad img { height: 36px; }
+    #dash-root { padding-top: 14px; }
     .marca .unidad div { display: none; }
     .rt h1 { font-size: 22px; border-left-width: 5px; padding-left: 10px; }
     .rt .tabs { overflow: visible; }
@@ -129,6 +131,13 @@ window.addEventListener("resize", () => dash._all());
   }
   .rt .tabs button[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--acento); font-weight: 700; }
   .rt .card h2 { color: var(--acento); }
+  .rt details.plegable { margin-bottom: var(--cds-gap-lg); }
+  .rt details.plegable > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; }
+  .rt details.plegable > summary::-webkit-details-marker { display: none; }
+  .rt details.plegable > summary h2 { margin: 0; }
+  .rt details.plegable > summary h2::before { content: "▸"; display: inline-block; width: 1.1em; color: var(--acento); transition: transform .15s; }
+  .rt details.plegable[open] > summary h2::before { transform: rotate(90deg); }
+  .rt details.plegable[open] > summary { margin-bottom: 8px; }
   .rt ol.pasos { margin: 8px 0 16px; padding-left: 22px; line-height: 1.55; }
   .rt ol.pasos li { margin-bottom: 4px; }
   .rt .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--cds-gap-md); }
@@ -235,20 +244,20 @@ window.addEventListener("resize", () => dash._all());
     <div class="scroll" data-draw="calendario" data-source="asignaciones cobertura"></div>
   </section>
 
-  <section class="card" id="cobertura" data-embeddable>
-    <h2>Cobertura por equipo</h2>
+  <details class="card plegable" id="cobertura" data-embeddable>
+    <summary><h2>Cobertura por equipo</h2></summary>
     <p class="muted">Becados UC en cada equipo, mes a mes, frente al mínimo y el máximo de las reglas. Rojo: bajo el mínimo. Ámbar: sobre el máximo.</p>
     <div class="scroll" data-draw="cobertura" data-source="cobertura"></div>
-  </section>
+  </details>
 
-  <section class="card" id="sotero" data-embeddable>
-    <h2>Sótero: ocupación total por equipo</h2>
+  <details class="card plegable" id="sotero" data-embeddable>
+    <summary><h2>Sótero: ocupación total por equipo</h2></summary>
     <p class="muted">Residentes UC + de otras universidades en cada equipo del Sótero. El cupo es 2 por equipo (Cadera 3), contando a todas las universidades. Formato: UC + otras.</p>
     <div class="scroll" data-draw="sotero" data-source="sotero_total"></div>
-  </section>
+  </details>
 
-  <section class="card" id="totales" data-embeddable>
-    <h2>Totales por becado en toda la beca</h2>
+  <details class="card plegable" id="totales" data-embeddable>
+    <summary><h2>Totales por becado en toda la beca</h2></summary>
     <p class="muted">Meses acumulados en toda la beca, no solo en el período. En becados con la beca completa (36 meses), rojo marca menos meses que la plantilla y ámbar más.</p>
     <div class="scroll">
       <table class="grid" data-source="totales" data-row-key="becado">
@@ -262,10 +271,10 @@ window.addEventListener("resize", () => dash._all());
         <tbody data-draw="totales"></tbody>
       </table>
     </div>
-  </section>
+  </details>
 
-  <section class="card" id="cambios" data-embeddable>
-    <h2>Cambios propuestos al plan de Joaquín</h2>
+  <details class="card plegable" id="cambios" data-embeddable>
+    <summary><h2>Cambios propuestos al plan de Joaquín</h2></summary>
     <p class="muted">Lo que el solver cambia de lo ya planificado desde abril de 2027, para cumplir las reglas. Todo lo demás de Joaquín se mantiene.</p>
     <div class="scroll">
       <table class="grid" data-source="cambios" data-row-key="becado,mes">
@@ -273,7 +282,7 @@ window.addEventListener("resize", () => dash._all());
         <tbody data-draw="cambios"></tbody>
       </table>
     </div>
-  </section>
+  </details>
 
   <details id="notas">
     <summary>De dónde salen los datos</summary>
