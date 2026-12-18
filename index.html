@@ -142,8 +142,9 @@ window.addEventListener("resize", () => dash._all());
       <label id="l-opt-lugar" hidden>Dónde (centro y equipo)<input id="f-opt-lugar" placeholder="Ej.: Hospital del Trabajador, Rodilla"></label>
       <label id="l-opt-quien" hidden>Coordinado con<input id="f-opt-quien" placeholder="Nombre y cargo"></label>
       <label id="l-opt-contacto" hidden>Contacto de esa persona<input id="f-opt-contacto" placeholder="Correo o teléfono"></label>
-      <label id="l-ext" hidden>Rotante externo (nombre y universidad)<input id="f-ext" placeholder="Ej.: Ana Pérez, UACh"></label>
-      <label>Motivo<select id="f-motivo"><option value="" selected>Elige…</option><option>Familiar</option><option>Personal</option><option>Académico</option><option>Médico</option><option>Otro</option></select></label>
+      <label id="l-ext" hidden>Nombre del rotante externo<input id="f-ext" placeholder="Ej.: Ana Pérez"></label>
+      <label id="l-ext-u" hidden>Universidad<input id="f-ext-u" placeholder="Ej.: UACh"></label>
+      <label id="l-motivo">Motivo<select id="f-motivo"><option value="" selected>Elige…</option><option>Familiar</option><option>Personal</option><option>Académico</option><option>Médico</option><option>Otro</option></select></label>
       <label class="wide">Detalle<textarea id="f-detalle" placeholder="Explica brevemente la razón"></textarea></label>
     </div>
     <p class="muted">Para mover vacaciones, elige el mes al que quieres moverlas: se revisa que no sea abril ni noviembre, el tope por mes y que no tengas otras ese año de beca.</p>
@@ -622,7 +623,7 @@ function visibles() {
   const tipo = val("f-tipo"), set = (id, on) => document.querySelectorAll("#" + id).forEach((e) => { e.hidden = !on; });
   const sinBecado = ["externo", "falta", "menos"].includes(tipo);
   set("l-becado", !sinBecado); set("l-actual", !sinBecado);
-  set("l-destino", ["cambio", "externo", "falta", "menos"].includes(tipo)); set("l-otro", tipo === "intercambio"); set("l-mes2", tipo === "propio"); set("l-ext", tipo === "externo");
+  set("l-destino", ["cambio", "externo", "falta", "menos"].includes(tipo)); set("l-otro", tipo === "intercambio"); set("l-mes2", tipo === "propio"); set("l-ext", tipo === "externo"); set("l-ext-u", tipo === "externo"); set("l-motivo", tipo !== "externo");
   ["l-opt-lugar", "l-opt-quien", "l-opt-contacto"].forEach((id) => set(id, tipo === "optativo"));
 }
 document.querySelectorAll("#sol-form").forEach((f) => {
@@ -634,7 +635,7 @@ dash.draw("sol-tipo", (sel) => {
   const rol = val("f-rol");
   if (!rol) { llenar(sel, []); return; }
   llenar(sel, rol === "secretaria" ? [["externo", "Rotante externo en un equipo UC"]]
-    : rol === "staff" ? [["falta", "Faltan becados en mi equipo"], ["menos", "Quiero menos becados un mes"]]
+    : rol === "staff" ? [["falta", "Faltan becados en mi equipo"], ["menos", "Quiero menos becados un mes"], ["externo", "Rotante externo en un equipo UC"]]
     : [["cambio", "Cambiar mi rotación"], ["optativo", "Declarar dónde haré mi optativo"], ["propio", "Cambiar el orden de dos rotaciones mías"], ["intercambio", "Intercambiar con otro becado"], ["vacaciones", "Mover vacaciones"]]);
 });
 // meses en que el becado está en la beca (o todos los futuros, para un rotante externo)
@@ -746,7 +747,8 @@ dash.draw("sol-resultado", (el) => {
   const tipo = f("f-tipo").value, mes = f("f-mes").value, b = f("f-becado").value, motivo = f("f-motivo").value, det = f("f-detalle").value.trim();
   // no evaluar hasta que estén elegidos todos los campos visibles
   const sinBecado = ["externo", "falta", "menos"].includes(tipo);
-  const falta = !tipo || !mes || !motivo || (!sinBecado && !b)
+  const falta = !tipo || !mes || (tipo !== "externo" && !motivo) || (!sinBecado && !b)
+    || (tipo === "externo" && (!f("f-ext").value.trim() || !f("f-ext-u").value.trim()))
     || (["cambio", "externo", "falta", "menos"].includes(tipo) && !f("f-destino").value)
     || (tipo === "intercambio" && !f("f-otro").value) || (tipo === "propio" && !f("f-mes2").value);
   if (falta) { el.textContent = ""; return; }
@@ -804,7 +806,7 @@ dash.draw("sol-resultado", (el) => {
     }
     checks.push(["av", "Toda propuesta que mueva a un becado necesita su aprobación"]);
   } else   if (tipo === "externo") {
-    const eq = f("f-destino").value, quien = f("f-ext").value.trim() || "Rotante externo";
+    const eq = f("f-destino").value, quien = `${f("f-ext").value.trim()} (${f("f-ext-u").value.trim()})`;
     titulo = `${quien} → ${eq}, ${RTU.etiquetaMes(mes)}`;
     const cob = dash.data("cobertura"), c = cob.status === "ok" && cob.data.find((x) => x.mes === mes && x.rotacion === eq);
     const n = (I.porMR.get(mes + "|" + eq) || []).length;
@@ -855,7 +857,7 @@ dash.draw("sol-resultado", (el) => {
     : ["v-ok", "Verde: se puede hacer sin otra evaluación"];
   const nota = tipo === "optativo" ? (v[0] === "v-ok" ? "Salomé lo confirma y aparece en el calendario." : "") : v[0] === "v-ok" ? "En los primeros meses el coordinador revisa todas las solicitudes, aunque sean verdes." : v[0] === "v-no" ? "Puede apelarse al jefe de programa." : "El coordinador te responderá con la propuesta del solver y a quiénes afectaría.";
   const avisar = diasHasta(mes) < 62 && ["cambio", "propio", "intercambio", "vacaciones"].includes(tipo) ? "Como cae en los próximos 2 meses, habría que avisar a los jefes de los equipos afectados y a Salomé." : "";
-  const resumen = [`Solicitud de cambio de rotación (${f("f-rol").selectedOptions[0].textContent})`, titulo, `Motivo: ${motivo}${det ? " — " + det : ""}`, `Evaluación: ${v[1]}`, ...checks.map((c) => `  ${c[0] === "ok" ? "✓" : c[0] === "no" ? "✗" : c[0] === "tec" ? "≈" : "!"} ${c[1]}`), ...(alternativas.length ? ["Alternativas:", ...alternativas.map((a) => "  • " + a)] : [])].join("\n");
+  const resumen = [`Solicitud de cambio de rotación (${f("f-rol").selectedOptions[0].textContent})`, titulo, ...(tipo === "externo" ? (det ? [`Detalle: ${det}`] : []) : [`Motivo: ${motivo}${det ? " — " + det : ""}`]), `Evaluación: ${v[1]}`, ...checks.map((c) => `  ${c[0] === "ok" ? "✓" : c[0] === "no" ? "✗" : c[0] === "tec" ? "≈" : "!"} ${c[1]}`), ...(alternativas.length ? ["Alternativas:", ...alternativas.map((a) => "  • " + a)] : [])].join("\n");
   el.innerHTML = "";
   const box = document.createElement("div"); box.className = "veredicto " + v[0];
   const h = document.createElement("h3"); h.textContent = v[1]; box.append(h);
@@ -874,8 +876,8 @@ dash.draw("sol-resultado", (el) => {
     ["Rotación pedida", tipo === "vacaciones" ? "Vacaciones" : ["cambio", "externo", "falta", "menos"].includes(tipo) ? f("f-destino").value : ""],
     ["Intercambiar con", tipo === "intercambio" ? f("f-otro").value : tipo === "propio" ? `Mi mes ${f("f-mes2").value} (${(I.porBM.get(b + "|" + f("f-mes2").value) || {}).rotacion || ""})` : ""],
     ["Optativo dónde", tipo === "optativo" ? val("f-opt-lugar") : ""], ["Optativo coordinado con", tipo === "optativo" ? val("f-opt-quien") : ""],
-    ["Optativo contacto", tipo === "optativo" ? val("f-opt-contacto") : ""], ["Rotante externo", tipo === "externo" ? val("f-ext") : ""],
-    ["Motivo", motivo], ["Detalle", det.replace(/\n/g, " ")]].filter(([, x]) => x).map(([k, x]) => `${k}: ${x}`);
+    ["Optativo contacto", tipo === "optativo" ? val("f-opt-contacto") : ""], ["Rotante externo", tipo === "externo" ? val("f-ext").trim() : ""], ["Universidad", tipo === "externo" ? val("f-ext-u").trim() : ""],
+    ["Motivo", tipo === "externo" ? "" : motivo], ["Detalle", det.replace(/\n/g, " ")]].filter(([, x]) => x).map(([k, x]) => `${k}: ${x}`);
   const texto = [...lineas, "---", resumen].join("\n");
   const url = FORM_URL + "?usp=pp_url&entry." + FORM_CAMPO + "=" + encodeURIComponent(texto);
   const enviar = document.createElement("a"); enviar.href = url; enviar.target = "_blank"; enviar.rel = "noopener"; enviar.className = "btn-enviar";
