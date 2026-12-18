@@ -131,7 +131,7 @@ window.addEventListener("resize", () => dash._all());
     <h2>Solicitar un cambio</h2>
     <p class="muted">Revisa tu solicitud contra las reglas y el plan actual, y envíala con el botón: se abre el formulario ya completado.</p>
     <div class="form" id="sol-form">
-      <label>Quién solicita<select id="f-rol"><option value="becado">Becado</option><option value="staff">Staff o jefe de equipo</option><option value="secretaria">Secretaría (rotante externo)</option></select></label>
+      <label>Quién solicita<select id="f-rol"><option value="" selected>Elige…</option><option value="becado">Becado</option><option value="staff">Staff o jefe de equipo</option><option value="secretaria">Secretaría (rotante externo)</option></select></label>
       <label>Tipo de solicitud<select id="f-tipo" data-draw="sol-tipo"></select></label>
       <label id="l-becado">Becado<select id="f-becado" data-draw="sol-becado"></select></label>
       <label>Mes<select id="f-mes" data-draw="sol-mes"></select></label>
@@ -143,7 +143,7 @@ window.addEventListener("resize", () => dash._all());
       <label id="l-opt-quien" hidden>Coordinado con<input id="f-opt-quien" placeholder="Nombre y cargo"></label>
       <label id="l-opt-contacto" hidden>Contacto de esa persona<input id="f-opt-contacto" placeholder="Correo o teléfono"></label>
       <label id="l-ext" hidden>Rotante externo (nombre y universidad)<input id="f-ext" placeholder="Ej.: Ana Pérez, UACh"></label>
-      <label>Motivo<select id="f-motivo"><option>Familiar</option><option>Personal</option><option>Académico</option><option>Médico</option><option>Otro</option></select></label>
+      <label>Motivo<select id="f-motivo"><option value="" selected>Elige…</option><option>Familiar</option><option>Personal</option><option>Académico</option><option>Médico</option><option>Otro</option></select></label>
       <label class="wide">Detalle<textarea id="f-detalle" placeholder="Explica brevemente la razón"></textarea></label>
     </div>
     <p class="muted">Para mover vacaciones, elige el mes al que quieres moverlas: se revisa que no sea abril ni noviembre, el tope por mes y que no tengas otras ese año de beca.</p>
@@ -596,7 +596,7 @@ const EQUIPOS_EXT = ["Rodilla UC", "Cadera UC", "Columna UC", "Hombro UC", "Tobi
 const hoyMes = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
 const diasHasta = (mes) => { const [y, m] = mes.split("-").map(Number); return Math.round((new Date(y, m - 1, 1) - new Date()) / 86400000); };
 const anioBeca = (cohorte, mes) => { const [y, m] = mes.split("-").map(Number); return Math.floor(((y - +cohorte) * 12 + (m - 5)) / 12); };
-const llenar = (sel, items) => { const prev = sel.value; sel.replaceChildren(...items.map(([v, t]) => new Option(t, v))); if (items.some(([v]) => v === prev)) sel.value = prev; };
+const llenar = (sel, items) => { const prev = sel.value; sel.replaceChildren(new Option("Elige…", ""), ...items.map(([v, t]) => new Option(t, v))); if (items.some(([v]) => v === prev)) sel.value = prev; };
 const val = (id) => { const e = document.getElementById(id); return e ? e.value : ""; };
 
 function idx() {
@@ -632,6 +632,7 @@ document.querySelectorAll("#sol-form").forEach((f) => {
 
 dash.draw("sol-tipo", (sel) => {
   const rol = val("f-rol");
+  if (!rol) { llenar(sel, []); return; }
   llenar(sel, rol === "secretaria" ? [["externo", "Rotante externo en un equipo UC"]]
     : rol === "staff" ? [["falta", "Faltan becados en mi equipo"], ["menos", "Quiero menos becados un mes"]]
     : [["cambio", "Cambiar mi rotación"], ["optativo", "Declarar dónde haré mi optativo"], ["propio", "Cambiar el orden de dos rotaciones mías"], ["intercambio", "Intercambiar con otro becado"], ["vacaciones", "Mover vacaciones"]]);
@@ -743,7 +744,12 @@ dash.draw("sol-resultado", (el) => {
   const I = idx(); if (!I) { el.textContent = ""; return; }
   const f = (id) => document.getElementById(id) || { value: "", selectedOptions: [{ textContent: "" }] };
   const tipo = f("f-tipo").value, mes = f("f-mes").value, b = f("f-becado").value, motivo = f("f-motivo").value, det = f("f-detalle").value.trim();
-  if (!mes) { el.textContent = ""; return; }
+  // no evaluar hasta que estén elegidos todos los campos visibles
+  const sinBecado = ["externo", "falta", "menos"].includes(tipo);
+  const falta = !tipo || !mes || !motivo || (!sinBecado && !b)
+    || (["cambio", "externo", "falta", "menos"].includes(tipo) && !f("f-destino").value)
+    || (tipo === "intercambio" && !f("f-otro").value) || (tipo === "propio" && !f("f-mes2").value);
+  if (falta) { el.textContent = ""; return; }
   const checks = [], alternativas = [];
   // el becado (y su compañero de intercambio) tienen que estar en la beca ese mes
   const enBeca = (x) => { const r = I.porBM.get(x + "|" + mes); return r && !NO_ROT.includes(r.rotacion); };
