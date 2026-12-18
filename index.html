@@ -115,7 +115,18 @@ window.addEventListener("resize", () => dash._all());
   .rt details { margin-top: var(--cds-gap-md); }
   .rt .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--color-border-line); margin: var(--cds-gap-sm) 0 var(--cds-gap-lg); }
   .rt .tabs button { background: none; border: none; border-bottom: 2px solid transparent; padding: 8px 12px; font: inherit; color: var(--color-fg-muted); cursor: pointer; }
-  .rt .tabs { flex-wrap: wrap; }
+  .rt .tabs { overflow-x: auto; scrollbar-width: none; }
+  .rt .tabs button { border-radius: 0; white-space: nowrap; flex: 0 0 auto; -webkit-appearance: none; appearance: none; }
+  @media (max-width: 640px) {
+    .marca { flex-wrap: nowrap; padding: 12px 16px 4px; }
+    .marca .lockup { height: 46px; }
+    .marca .unidad img { height: 40px; }
+    .marca .unidad div { display: none; }
+    .rt h1 { font-size: 22px; border-left-width: 5px; padding-left: 10px; }
+    .rt .tabs { overflow: visible; }
+    .rt .tabs button { flex: 1 1 0; white-space: normal; text-align: center; padding: 8px 4px; font-size: 14px; line-height: 1.25; }
+    .rt .lead { font-size: 15px; }
+  }
   .rt .tabs button[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--acento); font-weight: 700; }
   .rt .card h2 { color: var(--acento); }
   .rt ol.pasos { margin: 8px 0 16px; padding-left: 22px; line-height: 1.55; }
