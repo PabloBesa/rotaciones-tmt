@@ -850,12 +850,12 @@ dash.draw("sol-resultado", (el) => {
     }
   }
   const malas = checks.filter((c) => c[0] === "no"), tecnicas = checks.filter((c) => c[0] === "tec"), avisos = checks.filter((c) => c[0] === "av");
-  // rojo: rompe una regla del becado o de las solicitudes · amarillo: afecta cupos o mínimos, el coordinador lo evalúa con el solver · verde: se puede hacer sin otra evaluación
+  // rojo: rompe una regla del becado o de las solicitudes · amarillo: afecta cupos o mínimos, el Dr. Massri lo evalúa con el solver · verde: se puede hacer sin otra evaluación
   const v = tipo === "optativo" ? (malas.length ? ["v-no", "Faltan datos"] : ["v-ok", "Listo para la nómina"])
     : malas.length ? ["v-no", "Rojo: no cumple las reglas"]
-    : (tecnicas.length || p[2] !== "normal" || avisos.length || motivo === "Médico") ? ["v-rev", "Amarillo: el coordinador revisa con el solver cuántas rotaciones habría que mover"]
+    : (tecnicas.length || p[2] !== "normal" || avisos.length || motivo === "Médico") ? ["v-rev", "Amarillo: el Dr. Massri revisa con el solver cuántas rotaciones habría que mover"]
     : ["v-ok", "Verde: se puede hacer sin otra evaluación"];
-  const nota = tipo === "optativo" ? (v[0] === "v-ok" ? "Salomé lo confirma y aparece en el calendario." : "") : v[0] === "v-ok" ? "En los primeros meses el coordinador revisa todas las solicitudes, aunque sean verdes." : v[0] === "v-no" ? "Puede apelarse al jefe de programa." : "El coordinador te responderá con la propuesta del solver y a quiénes afectaría.";
+  const nota = tipo === "optativo" ? (v[0] === "v-ok" ? "Salomé lo confirma y aparece en el calendario." : "") : v[0] === "v-ok" ? "En los primeros meses el Dr. Massri revisa todas las solicitudes, aunque sean verdes." : v[0] === "v-no" ? "Puede apelarse al jefe de programa." : "El Dr. Massri te responderá con la propuesta del solver y a quiénes afectaría.";
   const avisar = diasHasta(mes) < 62 && ["cambio", "propio", "intercambio", "vacaciones"].includes(tipo) ? "Como cae en los próximos 2 meses, habría que avisar a los jefes de los equipos afectados y a Salomé." : "";
   const resumen = [`Solicitud de cambio de rotación (${f("f-rol").selectedOptions[0].textContent})`, titulo, ...(tipo === "externo" ? (det ? [`Detalle: ${det}`] : []) : [`Motivo: ${motivo}${det ? " — " + det : ""}`]), `Evaluación: ${v[1]}`, ...checks.map((c) => `  ${c[0] === "ok" ? "✓" : c[0] === "no" ? "✗" : c[0] === "tec" ? "≈" : "!"} ${c[1]}`), ...(alternativas.length ? ["Alternativas:", ...alternativas.map((a) => "  • " + a)] : [])].join("\n");
   el.innerHTML = "";
