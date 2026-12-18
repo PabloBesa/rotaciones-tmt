@@ -238,6 +238,7 @@ window.addEventListener("resize", () => dash._all());
   <section class="card" id="calendario" data-embeddable>
     <h2>Calendario</h2>
     <p class="muted">Una fila por becado y un mes por columna. A la derecha, los meses del período en cada sede; abajo, cuántos becados tiene cada equipo cada mes. Un borde oscuro marca un cambio que propone el solver sobre lo que Joaquín había planificado; un borde rojo, una rotación que ese mes supera su cupo; una celda punteada, un mes sin asignar.</p>
+    <p class="muted">Enero y febrero son meses de vacaciones de verano: el plan de esos meses no cambia. Los cambios de rotación se aplican desde marzo y abril de 2027.</p>
     <div class="legend">
       <span data-sw="0">UC</span><span data-sw="1">Sótero (HSR)</span><span data-sw="2">La Florida (HLF)</span><span data-sw="3">Infantil</span><span data-sw="4">Mano Trabajador</span><span data-sw="5">Optativo (en cursiva y punteado: destino aún no confirmado por Salomé)</span><span data-sw="v">Vacaciones</span><span data-sw="x">Permiso o retiro</span>
     </div>
@@ -247,6 +248,7 @@ window.addEventListener("resize", () => dash._all());
   <details class="card plegable" id="cobertura" data-embeddable>
     <summary><h2>Cobertura por equipo</h2></summary>
     <p class="muted">Becados UC en cada equipo, mes a mes, frente al mínimo y el máximo de las reglas. Rojo: bajo el mínimo. Ámbar: sobre el máximo.</p>
+    <p class="muted"><b>Enero y febrero 2027:</b> son meses de vacaciones de verano y siguen la planificación de Joaquín, por eso algunos equipos UC (Cadera, Tobillo y Pie, Mano) quedan sin becado UC. Está previsto y no se modifica. Los ajustes de cobertura se aplican desde marzo y abril de 2027, cuando empieza el nuevo plan.</p>
     <div class="scroll" data-draw="cobertura" data-source="cobertura"></div>
   </details>
 
