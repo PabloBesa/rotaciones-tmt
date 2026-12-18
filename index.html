@@ -9,19 +9,25 @@
 <script src="config.js"></script>
 <style>
   :root {
-    --font-anthropic-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --font-anthropic-serif: Georgia, "Times New Roman", serif;
+    --font-anthropic-sans: Arial, "Helvetica Neue", Helvetica, sans-serif;
+    --font-anthropic-serif: Arial, "Helvetica Neue", Helvetica, sans-serif;
+    --barra: #7E9DCA; --acento: #4F81BD; --escudo: #4B77B6; --amarillo: #FBE10D;
     --color-fg: #1f1e1d; --color-fg-muted: #6b6963; --color-bg: #ffffff; --color-panel: #ffffff;
     --color-border-line: #e3e1dc; --color-ok: #2e7d4f; --color-warn: #c07a10; --color-bad: #c0392b;
     --cds-radius: 10px; --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 20px; --cds-pad-lg: 16px;
     --cds-font-size-caption: 12.5px; --cds-font-size-heading: 17px; --cds-font-size-title: 30px; --cds-font-weight-medium: 600;
     --cds-text-secondary: #6b6963; --cds-surface-popover: #ffffff; --cds-shadow-popover: 0 6px 24px rgba(0,0,0,.14); --cds-border: #e3e1dc;
   }
-  @media (prefers-color-scheme: dark) {
-    :root { --color-fg: #eceae5; --color-fg-muted: #a4a19a; --color-bg: #1d1c1a; --color-panel: #262523; --color-border-line: #3a3936;
-            --cds-text-secondary: #a4a19a; --cds-surface-popover: #2c2b29; --cds-border: #3a3936; }
-  }
   body { margin: 0; background: var(--color-bg); }
+  .marca-barra { height: 10px; background: var(--barra); }
+  .marca-barra.pie { display: flex; } .marca-barra.pie span { width: 28%; background: var(--amarillo); }
+  .marca { max-width: 1200px; margin: 0 auto; padding: 18px 16px 6px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; font-family: var(--font-anthropic-sans); }
+  .marca .lockup { height: 72px; width: auto; }
+  .marca .unidad { display: flex; align-items: center; gap: 12px; text-align: right; }
+  .marca .unidad img { height: 56px; width: auto; }
+  .marca .unidad b { display: block; color: var(--escudo); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+  .marca .unidad span { color: #6b6963; font-size: 12.5px; }
+  .pie-marca { max-width: 1200px; margin: 0 auto; padding: 12px 16px 28px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-family: var(--font-anthropic-sans); font-size: 12.5px; color: var(--escudo); }
   #dash-root { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
   select, input, textarea, button { font: inherit; color: inherit; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 6px; padding: 6px 8px; }
   button { cursor: pointer; }
@@ -61,11 +67,16 @@ window.addEventListener("resize", () => dash._all());
 </script>
 </head>
 <body>
+<div class="marca-barra" aria-hidden="true"></div>
+<header class="marca">
+  <img class="lockup" src="assets/uc_medicina_lockup.png" alt="Facultad de Medicina, Pontificia Universidad Católica de Chile">
+  <div class="unidad"><div><b>Rotaciones becados</b><span>Departamento de Ortopedia y Traumatología UC</span></div><img src="assets/traumatologia_uc.png" alt="Traumatología y Ortopedia UC"></div>
+</header>
 <div id="dash-root">
 <style>
   .rt [hidden] { display: none !important; }
   .rt { font-family: var(--font-anthropic-sans); color: var(--color-fg); }
-  .rt h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-xs); }
+  .rt h1 { font-family: var(--font-anthropic-serif); font-weight: 700; border-left: 6px solid var(--amarillo); padding-left: 12px; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-xs); }
   .rt h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
   .rt .lead { color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-lg); max-width: 70ch; }
   .rt .muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
@@ -104,7 +115,11 @@ window.addEventListener("resize", () => dash._all());
   .rt details { margin-top: var(--cds-gap-md); }
   .rt .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--color-border-line); margin: var(--cds-gap-sm) 0 var(--cds-gap-lg); }
   .rt .tabs button { background: none; border: none; border-bottom: 2px solid transparent; padding: 8px 12px; font: inherit; color: var(--color-fg-muted); cursor: pointer; }
-  .rt .tabs button[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+  .rt .tabs { flex-wrap: wrap; }
+  .rt .tabs button[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--acento); font-weight: 700; }
+  .rt .card h2 { color: var(--acento); }
+  .rt ol.pasos { margin: 8px 0 16px; padding-left: 22px; line-height: 1.55; }
+  .rt ol.pasos li { margin-bottom: 4px; }
   .rt .form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--cds-gap-md); }
   .rt .form label { display: flex; flex-direction: column; gap: 4px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
   .rt .form .wide { grid-column: 1 / -1; }
@@ -119,13 +134,27 @@ window.addEventListener("resize", () => dash._all());
   .rt .chk-no::marker { content: "✗  "; color: var(--color-bad); }
   .rt .chk-av::marker { content: "!  "; color: var(--color-warn); }
   .rt .chk-tec::marker { content: "≈  "; color: var(--color-warn); }
-  .rt a.btn-enviar { display: inline-block; margin-right: 8px; padding: 8px 14px; border-radius: var(--cds-radius); background: var(--color-fg); color: var(--color-bg, #fff); text-decoration: none; font-weight: var(--cds-font-weight-medium); }
+  .rt a.btn-enviar { display: inline-block; margin-right: 8px; padding: 8px 14px; border-radius: var(--cds-radius); background: var(--acento); color: #fff; text-decoration: none; font-weight: var(--cds-font-weight-medium); }
   .rt pre.resumen { white-space: pre-wrap; font-size: var(--cds-font-size-caption); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 10px; }
 </style>
 
 <div class="rt">
   <h1 id="titulo">Rotaciones becados TMT UC</h1>
-  <div class="tabs" role="tablist"><button role="tab" data-v="vista-plan" aria-selected="true">Plan de rotaciones</button><button role="tab" data-v="solicitud" aria-selected="false">Solicitar un cambio</button></div>
+  <div class="tabs" role="tablist"><button role="tab" data-v="vista-plan" aria-selected="true">Plan de rotaciones</button><button role="tab" data-v="solicitud" aria-selected="false">Solicitar un cambio</button><button role="tab" data-v="documentos" aria-selected="false">Subir documentos</button></div>
+
+  <section class="card" id="documentos" hidden>
+    <h2>Subir documentos</h2>
+    <p class="muted">Los documentos para las rotaciones se suben solo por este formulario, uno por envío y con tu cuenta de Google. No los subas a tu carpeta de Drive: lo que se sube ahí ya no se revisa.</p>
+    <p><a class="btn-enviar" href="https://forms.gle/1cBwdyttDeG5qw9h6" target="_blank" rel="noopener">Abrir el formulario de documentos</a></p>
+    <ol class="pasos">
+      <li>Elige tu nombre y el tipo de documento.</li>
+      <li>Escribe la fecha que pide: la de vencimiento para la cédula y el seguro, y la de emisión para los certificados y la vacuna influenza.</li>
+      <li>Adjunta el archivo en PDF o una foto legible (la cédula, por ambos lados).</li>
+      <li>Si tienes varios documentos, envía el formulario una vez por cada uno.</li>
+      <li>Salomé revisa cada documento. Si no sirve, te llega un correo con el motivo para que lo subas de nuevo.</li>
+    </ol>
+    <p class="muted">Se piden para Infantil y Mano UC (Teletón) y para Mano Trabajador (ACHS): te avisamos por correo 45 días antes lo que falta o está vencido. El seguro de responsabilidad civil se renueva en julio (FALMED) y en diciembre (póliza UC Christus); en esas fechas se pide el certificado nuevo a todos.</p>
+  </section>
 
   <section class="card" id="solicitud" hidden>
     <h2>Solicitar un cambio</h2>
@@ -614,8 +643,9 @@ document.querySelectorAll(".rt .tabs button").forEach((btn) => btn.addEventListe
     b.setAttribute("aria-selected", String(b === btn));
     const sec = document.getElementById(b.dataset.v); if (sec) sec.hidden = b !== btn;
   });
-  dash.setLink(btn.dataset.v === "solicitud" ? "solicitud" : null);
+  dash.setLink(btn.dataset.v === "vista-plan" ? null : btn.dataset.v);
 }));
+{ const ini = document.querySelector(`.rt .tabs button[data-v="${location.hash.slice(1)}"]`); if (ini) ini.click(); }
 
 // campos que dependen de otros: se redibujan en orden
 const ORDEN = ["sol-tipo", "sol-becado", "sol-mes", "sol-mes2", "sol-otro", "sol-destino", "sol-actual", "sol-resultado"];
@@ -911,5 +941,9 @@ dash.draw("sol-resultado", (el) => {
 document.addEventListener("DOMContentLoaded", () => dash._all());
 </script>
 </div>
+<footer>
+<div class="marca-barra pie" aria-hidden="true"><span></span></div>
+<div class="pie-marca"><span>Coordinación de rotaciones · Dr. Pablo Besa</span><span>Solicitudes: revisa y visa el Dr. Jafet Massri · Secretaría: Salomé</span><span>medicina.uc.cl</span></div>
+</footer>
 </body>
 </html>
