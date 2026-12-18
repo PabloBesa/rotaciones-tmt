@@ -881,8 +881,9 @@ dash.draw("sol-resultado", (el) => {
   let plan;
   try {
     if (!cfg.PLAN_CSV) throw new Error("sin hoja publicada");
-    const txt = await fetch(cfg.PLAN_CSV, { cache: "no-store" }).then((r) => r.text());
+    const txt = await fetch(cfg.PLAN_CSV, { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error("csv " + r.status); return r.text(); });
     plan = d3.csvParse(txt);
+    if (!plan.columns || !plan.columns.includes("becado") || plan.length < 100) throw new Error("csv incompleto");
   } catch (e) { plan = (await j("data/plan.json")).rows; }
   const [reglas, sotero] = await Promise.all([j("data/reglas.json"), j("data/sotero.json")]);
   plan.forEach((r) => { r.optativo_confirmado = r.optativo_confirmado === "Sí" || r.optativo_confirmado === true; });
