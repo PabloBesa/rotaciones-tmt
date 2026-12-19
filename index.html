@@ -141,12 +141,20 @@ window.addEventListener("resize", () => dash._all());
   .rt .chk-av::marker { content: "!  "; color: var(--color-warn); }
   .rt .chk-tec::marker { content: "≈  "; color: var(--color-warn); }
   .rt a.btn-enviar { display: inline-block; margin-right: 8px; padding: 8px 14px; border-radius: var(--cds-radius); background: var(--color-fg); color: var(--color-bg, #fff); text-decoration: none; font-weight: var(--cds-font-weight-medium); }
+  .rt .eq-form { max-width: 420px; margin-bottom: var(--cds-gap-md); }
+  .rt table.eq { border-collapse: collapse; width: 100%; max-width: 720px; }
+  .rt table.eq th, .rt table.eq td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .rt table.eq th { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+  .rt table.eq td.mes { white-space: nowrap; width: 1%; font-weight: var(--cds-font-weight-medium); }
+  .rt table.eq tr.hoy td.mes { text-decoration: underline; text-underline-offset: 4px; }
+  .rt .eq-b { display: inline-block; margin: 2px 6px 2px 0; padding: 3px 8px; border-radius: 6px; }
+  .rt .eq-b small { color: var(--color-fg-muted); margin-left: 4px; }
   .rt pre.resumen { white-space: pre-wrap; font-size: var(--cds-font-size-caption); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 10px; }
 </style>
 
 <div class="rt">
   <h1 id="titulo">Rotaciones becados TMT UC</h1>
-  <div class="tabs" role="tablist"><button role="tab" data-v="vista-plan" aria-selected="true">Plan de rotaciones</button><button role="tab" data-v="solicitud" aria-selected="false">Solicitar un cambio</button><button role="tab" data-v="documentos" aria-selected="false">Subir documentos</button></div>
+  <div class="tabs" role="tablist"><button role="tab" data-v="vista-plan" aria-selected="true">Plan de rotaciones</button><button role="tab" data-v="equipo" aria-selected="false">Por equipo</button><button role="tab" data-v="solicitud" aria-selected="false">Solicitar un cambio</button><button role="tab" data-v="documentos" aria-selected="false">Subir documentos</button></div>
 
   <section class="card" id="documentos" hidden>
     <h2>Subir documentos</h2>
@@ -160,6 +168,15 @@ window.addEventListener("resize", () => dash._all());
       <li>Salomé revisa cada documento. Si no sirve, te llega un correo con el motivo para que lo subas de nuevo.</li>
     </ol>
     <p class="muted">Se piden para Infantil y Mano UC (Teletón) y para Mano Trabajador (ACHS): te avisamos por correo 45 días antes lo que falta o está vencido. El seguro de responsabilidad civil se renueva en julio (FALMED) y en diciembre (póliza UC Christus); en esas fechas se pide el certificado nuevo a todos.</p>
+  </section>
+
+  <section class="card" id="equipo" hidden>
+    <h2>Becados por equipo</h2>
+    <p class="muted">Para staff y jefes de equipo: elige tu equipo y verás qué becados tendrás cada mes, desde este mes y durante el próximo año. La página recuerda tu elección en este dispositivo.</p>
+    <div class="form eq-form">
+      <label>Equipo<select id="eq-sel" data-draw="eq-sel"></select></label>
+    </div>
+    <div data-draw="eq-tabla"></div>
   </section>
 
   <section class="card" id="solicitud" hidden>
@@ -947,6 +964,63 @@ dash.draw("sol-resultado", (el) => {
   dash._all();
 })();
 document.addEventListener("DOMContentLoaded", () => dash._all());
+</script>
+
+<script>
+// ---------- por equipo (vista para staff) ----------
+const EQ_FUERA = new Set(["Vacaciones", "Optativo", "Retirado", "Introducción", "Licencia", "Fuera con permiso"]);
+const EQ_GRUPOS = [["UC", "UC"], ["HSR", "Sótero (HSR)"], ["HLF", "La Florida (HLF)"], ["", "Otras rotaciones"]];
+const eqNivel = (cohorte, mes) => { const [y, m] = mes.split("-").map(Number); const k = y * 12 + m - (+cohorte * 12 + 5); return k < 0 ? "" : "R" + (Math.floor(k / 12) + 1); };
+const eqGuardado = () => { try { return localStorage.getItem("rt-equipo") || ""; } catch (e) { return ""; } };
+
+dash.draw("eq-sel", (sel) => {
+  const a = dash.data("asignaciones");
+  if (a.status !== "ok") return;
+  const rots = new Map();
+  for (const r of a.data) if (!EQ_FUERA.has(r.rotacion)) rots.set(r.rotacion, r.sede);
+  const actual = sel.value || eqGuardado();
+  const grupos = EQ_GRUPOS.map(([sede, nombre]) => {
+    const g = document.createElement("optgroup"); g.label = nombre;
+    const lista = [...rots].filter(([, s]) => sede ? s === sede : !["UC", "HSR", "HLF"].includes(s)).map(([r]) => r).sort((x, y) => x.localeCompare(y, "es"));
+    g.append(...lista.map((r) => new Option(r, r)));
+    return g;
+  }).filter((g) => g.children.length);
+  sel.replaceChildren(new Option("Elige tu equipo…", ""), ...grupos);
+  sel.value = rots.has(actual) ? actual : "";
+  sel.onchange = () => { try { localStorage.setItem("rt-equipo", sel.value); } catch (e) {} dash.draw("eq-tabla"); };
+});
+
+dash.draw("eq-tabla", (el) => {
+  const a = dash.data("asignaciones");
+  el.replaceChildren();
+  if (a.status !== "ok") { el.textContent = a.status === "error" ? "No se pudieron cargar las asignaciones." : "—"; return; }
+  const sel = document.getElementById("eq-sel"); const eq = sel ? sel.value : "";
+  if (!eq) { const p = document.createElement("p"); p.className = "muted"; p.textContent = "Elige un equipo para ver sus becados."; el.append(p); return; }
+  const ultimo = a.data.reduce((m, r) => (r.mes > m ? r.mes : m), "");
+  const meses = []; let m = RTU.mesHoy();
+  while (meses.length < 12 && m <= ultimo) { meses.push(m); m = RTU.mesSiguiente(m); }
+  const t = document.createElement("table"); t.className = "eq";
+  t.innerHTML = "<thead><tr><th>Mes</th><th>Becados</th></tr></thead>";
+  const tb = document.createElement("tbody");
+  for (const mes of meses) {
+    const filas = a.data.filter((r) => r.mes === mes && r.rotacion === eq).sort((x, y) => x.cohorte.localeCompare(y.cohorte) || x.becado.localeCompare(y.becado, "es"));
+    const tr = document.createElement("tr"); if (mes === RTU.mesHoy()) tr.className = "hoy";
+    const td1 = document.createElement("td"); td1.className = "mes"; td1.textContent = RTU.etiquetaMes(mes);
+    const td2 = document.createElement("td");
+    if (!filas.length) { const s = document.createElement("span"); s.className = "muted"; s.textContent = "Sin becado UC"; td2.append(s); }
+    for (const r of filas) {
+      const b = document.createElement("span"); b.className = "eq-b"; b.style.background = RTU.colorSede(r.sede);
+      b.textContent = r.becado; const n = eqNivel(r.cohorte, mes);
+      if (n) { const sm = document.createElement("small"); sm.textContent = n; b.append(sm); }
+      td2.append(b);
+    }
+    tr.append(td1, td2); tb.append(tr);
+  }
+  t.append(tb); el.append(t);
+  const nota = document.createElement("p"); nota.className = "muted";
+  nota.textContent = "R1, R2 y R3: año de beca de cada becado ese mes. Solo muestra becados UC; en el Sótero también rotan residentes de otras universidades. Los cambios aprobados aparecen aquí al día siguiente.";
+  el.append(nota);
+});
 </script>
 </div>
 <footer class="credito pie">Made by Pablo Besa · Powered by Claude</footer>
