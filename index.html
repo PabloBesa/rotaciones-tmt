@@ -22,8 +22,10 @@
             --cds-text-secondary: #a4a19a; --cds-surface-popover: #2c2b29; --cds-border: #3a3936; }
   }
   body { margin: 0; background: var(--color-bg); }
-  .credito { display: block; width: fit-content; margin: 12px auto 0; padding: 5px 14px; border-radius: 999px; background: #14234b; color: #d4af37; font-family: var(--font-anthropic-sans); font-size: 12.5px; font-weight: 500; letter-spacing: .02em; text-align: center; box-shadow: inset 0 0 0 1px rgba(212, 175, 55, .35); }
-  .credito.pie { margin: 8px auto 28px; }
+  .credito { max-width: 1200px; margin: 0 auto; padding: 10px 16px 0; font-family: var(--font-anthropic-sans); font-size: 12px; letter-spacing: .02em; color: #14234b; opacity: .7; text-align: center; }
+  .credito .sep { color: #b8962e; margin: 0 4px; }
+  .credito.pie { padding: 8px 16px 28px; }
+  @media (prefers-color-scheme: dark) { .credito { color: #c7cfe0; } }
   #dash-root { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
   select, input, textarea, button { font: inherit; color: inherit; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 6px; padding: 6px 8px; }
   button { cursor: pointer; }
@@ -63,7 +65,7 @@ window.addEventListener("resize", () => dash._all());
 </script>
 </head>
 <body>
-<div class="credito">Made by Pablo Besa · Powered by Claude</div>
+<div class="credito">Made by Pablo Besa<span class="sep">·</span>Powered by Claude</div>
 <div id="dash-root">
 <style>
   .rt [hidden] { display: none !important; }
@@ -1094,6 +1096,6 @@ dash.draw("eq-tabla", (el) => {
 });
 </script>
 </div>
-<footer class="credito pie">Made by Pablo Besa · Powered by Claude</footer>
+<footer class="credito pie">Made by Pablo Besa<span class="sep">·</span>Powered by Claude</footer>
 </body>
 </html>
