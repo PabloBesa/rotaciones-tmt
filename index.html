@@ -149,12 +149,19 @@ window.addEventListener("resize", () => dash._all());
   .rt table.eq tr.hoy td.mes { text-decoration: underline; text-underline-offset: 4px; }
   .rt .eq-b { display: inline-block; margin: 2px 6px 2px 0; padding: 3px 8px; border-radius: 6px; }
   .rt .eq-b small { color: var(--color-fg-muted); margin-left: 4px; }
+  .rt .eq-modo { display: inline-flex; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; margin-bottom: var(--cds-gap-sm); }
+  .rt .eq-modo button { background: none; border: none; border-radius: 0; padding: 7px 16px; font: inherit; color: var(--color-fg-muted); cursor: pointer; -webkit-appearance: none; appearance: none; }
+  .rt .eq-modo button + button { border-left: 1px solid var(--color-border-line); }
+  .rt .eq-modo button[aria-pressed="true"] { background: var(--color-panel); color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+  .rt table.eq tr.anio td { padding-top: 18px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); text-transform: uppercase; letter-spacing: .04em; }
+  .rt table.eq td.sede { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .rt .eq-resumen { margin: 0 0 var(--cds-gap-md); }
   .rt pre.resumen { white-space: pre-wrap; font-size: var(--cds-font-size-caption); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 10px; }
 </style>
 
 <div class="rt">
   <h1 id="titulo">Rotaciones becados TMT UC</h1>
-  <div class="tabs" role="tablist"><button role="tab" data-v="vista-plan" aria-selected="true">Plan de rotaciones</button><button role="tab" data-v="solicitud" aria-selected="false">Solicitar un cambio</button><button role="tab" data-v="documentos" aria-selected="false">Subir documentos</button><button role="tab" data-v="equipo" aria-selected="false">Por equipo</button></div>
+  <div class="tabs" role="tablist"><button role="tab" data-v="vista-plan" aria-selected="true">Plan de rotaciones</button><button role="tab" data-v="solicitud" aria-selected="false">Solicitar un cambio</button><button role="tab" data-v="documentos" aria-selected="false">Subir documentos</button><button role="tab" data-v="equipo" aria-selected="false">Por equipo o becado</button></div>
 
   <section class="card" id="documentos" hidden>
     <h2>Subir documentos</h2>
@@ -171,10 +178,12 @@ window.addEventListener("resize", () => dash._all());
   </section>
 
   <section class="card" id="equipo" hidden>
-    <h2>Becados por equipo</h2>
-    <p class="muted">Para staff y jefes de equipo: elige tu equipo y verás qué becados tendrás cada mes, desde este mes y durante el próximo año. La página recuerda tu elección en este dispositivo.</p>
+    <h2>Por equipo o por becado</h2>
+    <p class="muted">Staff y jefes de equipo: elige tu equipo y verás qué becados tendrás cada mes durante el próximo año. Becados: elige tu nombre y verás todas tus rotaciones desde este mes hasta el final de la beca. La página recuerda tu elección en este dispositivo.</p>
+    <div class="eq-modo" role="group" aria-label="Ver por"><button type="button" data-modo="equipo" aria-pressed="true">Equipo</button><button type="button" data-modo="becado" aria-pressed="false">Becado</button></div>
     <div class="form eq-form">
-      <label>Equipo<select id="eq-sel" data-draw="eq-sel"></select></label>
+      <label id="l-eq-sel">Equipo<select id="eq-sel" data-draw="eq-sel"></select></label>
+      <label id="l-eq-bec" hidden>Becado<select id="eq-bec" data-draw="eq-bec"></select></label>
     </div>
     <div data-draw="eq-tabla"></div>
   </section>
@@ -971,7 +980,17 @@ document.addEventListener("DOMContentLoaded", () => dash._all());
 const EQ_FUERA = new Set(["Vacaciones", "Optativo", "Retirado", "Introducción", "Licencia", "Fuera con permiso"]);
 const EQ_GRUPOS = [["UC", "UC"], ["HSR", "Sótero (HSR)"], ["HLF", "La Florida (HLF)"], ["", "Otras rotaciones"]];
 const eqNivel = (cohorte, mes) => { const [y, m] = mes.split("-").map(Number); const k = y * 12 + m - (+cohorte * 12 + 5); return k < 0 ? "" : "R" + (Math.floor(k / 12) + 1); };
-const eqGuardado = () => { try { return localStorage.getItem("rt-equipo") || ""; } catch (e) { return ""; } };
+const eqGuardado = (k = "rt-equipo") => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+const eqGuardar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+let eqModo = eqGuardado("rt-vista") === "becado" ? "becado" : "equipo";
+const eqPonerModo = (modo) => {
+  eqModo = modo; eqGuardar("rt-vista", modo);
+  document.querySelectorAll(".rt .eq-modo button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.modo === modo)));
+  document.getElementById("l-eq-sel").hidden = modo !== "equipo";
+  document.getElementById("l-eq-bec").hidden = modo !== "becado";
+};
+document.querySelectorAll(".rt .eq-modo button").forEach((b) => b.addEventListener("click", () => { eqPonerModo(b.dataset.modo); dash.draw("eq-tabla"); }));
+eqPonerModo(eqModo);
 
 dash.draw("eq-sel", (sel) => {
   const a = dash.data("asignaciones");
@@ -987,13 +1006,65 @@ dash.draw("eq-sel", (sel) => {
   }).filter((g) => g.children.length);
   sel.replaceChildren(new Option("Elige tu equipo…", ""), ...grupos);
   sel.value = rots.has(actual) ? actual : "";
-  sel.onchange = () => { try { localStorage.setItem("rt-equipo", sel.value); } catch (e) {} dash.draw("eq-tabla"); };
+  sel.onchange = () => { eqGuardar("rt-equipo", sel.value); dash.draw("eq-tabla"); };
 });
+
+// becados con meses desde hoy, agrupados por año de ingreso (sin retirados)
+dash.draw("eq-bec", (sel) => {
+  const a = dash.data("asignaciones");
+  if (a.status !== "ok") return;
+  const hoy = RTU.mesHoy(); const bec = new Map();
+  for (const r of a.data) if (r.mes >= hoy && r.rotacion !== "Retirado") bec.set(r.becado, r.cohorte);
+  const actual = sel.value || eqGuardado("rt-becado");
+  const cohortes = [...new Set(bec.values())].sort();
+  const grupos = cohortes.map((c) => {
+    const g = document.createElement("optgroup");
+    const lista = [...bec].filter(([, x]) => x === c).map(([b]) => b).sort((x, y) => x.localeCompare(y, "es"));
+    g.label = lista.every((b) => b.startsWith("R1 ")) ? `Ingreso ${c} (nombres provisorios)` : `Ingreso ${c}`;
+    g.append(...lista.map((b) => new Option(b, b)));
+    return g;
+  });
+  sel.replaceChildren(new Option("Elige tu nombre…", ""), ...grupos);
+  sel.value = bec.has(actual) ? actual : "";
+  sel.onchange = () => { eqGuardar("rt-becado", sel.value); dash.draw("eq-tabla"); };
+});
+
+const EQ_SEDE = { UC: "UC", HSR: "Hospital Sótero del Río", HLF: "Hospital La Florida", Infantil: "", Trabajador: "Hospital del Trabajador", Optativo: "", Vacaciones: "", Otro: "" };
+const eqBecado = (el, a) => {
+  const sel = document.getElementById("eq-bec"); const bec = sel ? sel.value : "";
+  if (!bec) { const p = document.createElement("p"); p.className = "muted"; p.textContent = "Elige tu nombre para ver tus rotaciones."; el.append(p); return; }
+  const hoy = RTU.mesHoy();
+  const filas = a.data.filter((r) => r.becado === bec && r.mes >= hoy && r.rotacion !== "Retirado").sort((x, y) => x.mes.localeCompare(y.mes));
+  if (!filas.length) { const p = document.createElement("p"); p.className = "muted"; p.textContent = "No hay rotaciones planificadas desde este mes."; el.append(p); return; }
+  const chip = (r) => { const b = document.createElement("span"); b.className = "eq-b"; b.style.background = RTU.colorSede(r.sede); b.textContent = r.rotacion === "Optativo" && r.destino ? `Optativo: ${r.destino}` : r.rotacion; return b; };
+  const res = document.createElement("p"); res.className = "eq-resumen";
+  const ahora = filas[0].mes === hoy ? filas[0] : null;
+  const prox = filas.find((r) => r.mes > hoy && (!ahora || r.rotacion !== ahora.rotacion));
+  if (ahora) { res.append("Este mes: ", chip(ahora)); }
+  if (prox) { res.append(ahora ? " Próxima: " : "Próxima: ", chip(prox), `desde ${RTU.etiquetaMes(prox.mes)}.`); }
+  el.append(res);
+  const t = document.createElement("table"); t.className = "eq";
+  t.innerHTML = "<thead><tr><th>Mes</th><th>Rotación</th><th>Dónde</th></tr></thead>";
+  const tb = document.createElement("tbody"); let nivelAnt = null;
+  for (const r of filas) {
+    const n = eqNivel(r.cohorte, r.mes);
+    if (n !== nivelAnt) { const g = tb.insertRow(); g.className = "anio"; const c = g.insertCell(); c.colSpan = 3; c.textContent = n ? `${n} · ${n === "R1" ? "primer" : n === "R2" ? "segundo" : "tercer"} año` : "Inicio de la beca"; nivelAnt = n; }
+    const tr = tb.insertRow(); if (r.mes === hoy) tr.className = "hoy";
+    const td1 = tr.insertCell(); td1.className = "mes"; td1.textContent = RTU.etiquetaMes(r.mes);
+    tr.insertCell().append(chip(r));
+    const td3 = tr.insertCell(); td3.className = "sede"; td3.textContent = EQ_SEDE[r.sede] ?? "";
+  }
+  t.append(tb); el.append(t);
+  const nota = document.createElement("p"); nota.className = "muted";
+  nota.textContent = "Es el plan vigente y puede cambiar. Los cambios aprobados aparecen aquí al día siguiente. Si algo no te calza, usa la pestaña Solicitar un cambio.";
+  el.append(nota);
+};
 
 dash.draw("eq-tabla", (el) => {
   const a = dash.data("asignaciones");
   el.replaceChildren();
   if (a.status !== "ok") { el.textContent = a.status === "error" ? "No se pudieron cargar las asignaciones." : "—"; return; }
+  if (eqModo === "becado") { eqBecado(el, a); return; }
   const sel = document.getElementById("eq-sel"); const eq = sel ? sel.value : "";
   if (!eq) { const p = document.createElement("p"); p.className = "muted"; p.textContent = "Elige un equipo para ver sus becados."; el.append(p); return; }
   const ultimo = a.data.reduce((m, r) => (r.mes > m ? r.mes : m), "");
