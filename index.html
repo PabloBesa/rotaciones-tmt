@@ -755,6 +755,7 @@ function revisarBecado(I, b, mes, dest, cuentaCupo) {
   if (dest === "Vacaciones") {
     const m = +mes.slice(5);
     if (m === 4 || m === 11) out.push(["no", "Las vacaciones no pueden ser en abril ni en noviembre"]);
+    else if (anio === 0 && m >= 5 && m <= 10) out.push(["no", "En R1 no hay vacaciones antes del examen de noviembre (solo de diciembre a marzo)"]);
     const otras = I.rows.filter((r) => r.becado === b && r.rotacion === "Vacaciones" && r.mes !== mes && anioBeca(coh, r.mes) === anio);
     if (otras.length) out.push(["av", `Ya tiene vacaciones ese año de beca (${otras.map((r) => RTU.etiquetaMes(r.mes)).join(", ")}): se moverían, no se suman`]);
   }
